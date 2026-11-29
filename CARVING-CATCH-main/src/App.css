@@ -1,0 +1,36 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Welcome page: full screen */
+.app-container { width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; font-family: Arial, sans-serif; }
+.mobile-screen { width: 100%; display: flex; background: #111; }
+.hero-section {
+  flex: 1; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,0.12) 20%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.95) 100%),
+    url("https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=1920");
+  background-size: cover; background-position: center;
+}
+.status-bar, .home-indicator { display: none; }
+.hero-content { width: 100%; max-width: 480px; margin: 0 auto; padding: 20px 20px 55px; text-align: center; color: white; }
+.tagline { font-size: 25px; font-style: italic; margin-bottom: 8px; }
+.hero-content h1 { font-size: 29px; font-weight: bold; margin-bottom: 18px; }
+.description { color: #eee; font-size: 15px; line-height: 1.7; margin-bottom: 25px; }
+.button-container { display: flex; align-items: center; gap: 12px; }
+.get-started { flex: 1; height: 57px; border: none; border-radius: 35px; background: #a65d47; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+.get-started:hover { background: #c4775c; }
+.arrow-button { width: 57px; height: 57px; border: none; border-radius: 50%; background: #111; color: white; font-size: 25px; cursor: pointer; }
+
+@media (min-width: 900px) {
+  .tagline { font-size: 32px; }
+  .hero-content h1 { font-size: 48px; }
+}
+
+/* Role dashboard */
+.role-dashboard { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; background: #fff7f2; font-family: "Segoe UI", Arial, sans-serif; }
+.role-dashboard-card { width: 100%; max-width: 500px; padding: 35px; background: white; border-radius: 20px; text-align: center; box-shadow: 0 10px 35px rgba(0,0,0,0.08); }
+.role-dashboard-card h1 { color: #f45108; font-size: 25px; }
+.role-dashboard-card h2 { color: #292929; }
+.role-dashboard-card p { color: #888; font-size: 14px; }
+.shared-dashboard-note { padding: 12px; background: #fff0e5; border-radius: 10px; }
+.role-dashboard-card button { margin: 8px; padding: 12px 22px; border: none; border-radius: 25px; background: #f45108; color: white; cursor: pointer; }

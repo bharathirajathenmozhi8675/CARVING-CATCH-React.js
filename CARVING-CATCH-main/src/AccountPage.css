@@ -1,0 +1,16 @@
+.ac-page { width: 100%; max-width: 720px; margin: 0 auto; }
+.ac-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.ac-header button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: white; cursor: pointer; }
+.ac-header h2 { font-size: 20px; }
+.ac-row { display: flex; width: 100%; justify-content: space-between; margin-bottom: 10px; padding: 16px; border: 1px solid #eee; border-radius: 12px; background: white; font-size: 15px; cursor: pointer; }
+.ac-logout { color: #d13c3c; justify-content: center; }
+.ac-card { padding: 18px; border: 1px solid #eee; border-radius: 14px; background: white; overflow-wrap: anywhere; }
+.ac-card > *, .ac-card form > * { display: block; width: 100%; margin-bottom: 12px; }
+.ac-card input, .ac-card textarea { padding: 12px; border: 1px solid #ddd; border-radius: 10px; font: inherit; font-size: 16px; }
+.ac-button { padding: 12px; border: 0; border-radius: 30px; background: #f45108; color: white; font-weight: 700; cursor: pointer; }
+.ac-button:disabled { opacity: 0.6; }
+.ac-map { height: 260px; border: 0; border-radius: 12px; }
+.ac-card small { color: #999; font-size: 11px; }
+.ac-card summary { cursor: pointer; font-weight: 600; }
+.ac-card a { color: #f45108; }
+.ac-message { margin-top: 12px; font-size: 14px; }
