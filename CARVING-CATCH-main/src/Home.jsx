@@ -128,7 +128,7 @@ function Home({ onLogout, userData }) {
         if (!selectedFood?.ownerEmail) return;
         let cancelled = false;
 
-        fetch(`http://localhost:8080/api/restaurants/by-owner?email=${encodeURIComponent(selectedFood.ownerEmail)}`, {
+        fetch(`http://localhost:8081/api/restaurants/by-owner?email=${encodeURIComponent(selectedFood.ownerEmail)}`, {
             headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
         })
             .then((res) => (res.ok ? res.json() : null))
@@ -162,7 +162,7 @@ function Home({ onLogout, userData }) {
         let cancelled = false;
 
         Promise.all(ownerList.split(",").map((email) =>
-            fetch(`http://localhost:8080/api/reviews/restaurant?email=${encodeURIComponent(email)}`, {
+            fetch(`http://localhost:8081/api/reviews/restaurant?email=${encodeURIComponent(email)}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
             })
                 .then((res) => (res.ok ? res.json() : []))

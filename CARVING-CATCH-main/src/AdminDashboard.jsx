@@ -8,7 +8,7 @@ import {
     Search, ArrowLeft
 } from "lucide-react";
 
-const ADMIN_API = "http://localhost:8080/api/admin";
+const ADMIN_API = "http://localhost:8081/api/admin";
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("cc_token")}` });
 
 function AdminDashboard({ onLogout }) {
@@ -40,7 +40,7 @@ function AdminDashboard({ onLogout }) {
             loadUsers("owner", setRestaurants);
             loadUsers("delivery", setPartners);
             try {
-                const res = await fetch("http://localhost:8080/api/reviews", { headers: authHeaders() });
+                const res = await fetch("http://localhost:8081/api/reviews", { headers: authHeaders() });
                 if (res.ok) setReviews(await res.json());
             } catch { /* ignore */ }
         };

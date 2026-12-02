@@ -43,7 +43,7 @@ function RestaurantDashboard({ role = "owner", onLogout }) {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch("http://localhost:8080/api/restaurants/mine", {
+                const res = await fetch("http://localhost:8081/api/restaurants/mine", {
                     headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
                 });
                 if (!res.ok) return;
@@ -63,7 +63,7 @@ function RestaurantDashboard({ role = "owner", onLogout }) {
             const token = localStorage.getItem("cc_token");
             if (!token) return;
             try {
-                const res = await fetch("http://localhost:8080/api/reviews", {
+                const res = await fetch("http://localhost:8081/api/reviews", {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) setReviews(await res.json());
