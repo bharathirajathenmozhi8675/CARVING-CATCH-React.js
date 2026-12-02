@@ -20,7 +20,7 @@ pipeline {
                 powershell 'Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }; Start-Sleep 3; exit 0'
                 bat 'if exist C:\\deploy\\frontend rmdir /S /Q C:\\deploy\\frontend'
                 bat 'xcopy /E /I /Y CARVING-CATCH-main\\dist C:\\deploy\\frontend'
-                powershell 'Start-Process cmd -ArgumentList "/c","serve -s C:\\deploy\\frontend -l 3000" -WindowStyle Hidden'
+               powershell 'Stop-ScheduledTask -TaskName "CarvingCatchFrontend" -ErrorAction SilentlyContinue; Start-Sleep 2; Start-ScheduledTask -TaskName "CarvingCatchFrontend"'
             }
         }
     }
