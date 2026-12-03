@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
 const FoodContext = createContext(null);
-const API = "http://localhost:8081/api/foods";
+const API = "http://192.168.1.103:8081/api/foods";
 
 const authHeaders = () => {
     const token = localStorage.getItem("cc_token");

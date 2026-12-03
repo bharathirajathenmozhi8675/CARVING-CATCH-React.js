@@ -64,7 +64,7 @@ function RestaurantProfile({ onBack }) {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch("http://localhost:8081/api/restaurants/mine", {
+                const res = await fetch("http://192.168.1.103:8081/api/restaurants/mine", {
                     headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
                 });
                 if (!res.ok) return;
@@ -82,7 +82,7 @@ function RestaurantProfile({ onBack }) {
     }, []);
 
     const saveToServer = async (details, photo) => {
-        const res = await fetch("http://localhost:8081/api/restaurants/mine", {
+        const res = await fetch("http://192.168.1.103:8081/api/restaurants/mine", {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",

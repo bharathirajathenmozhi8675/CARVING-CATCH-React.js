@@ -4,7 +4,7 @@ import {
     Eye, EyeOff, Mail, Lock, User, Phone, ArrowLeft
 } from "lucide-react";
 
-const API = "http://localhost:8081/api/auth";
+const API = "http://192.168.1.103:8081/api/auth";
 
 function Auth({ onBack, onSuccess }) {
     const [mode, setMode] = useState("login");

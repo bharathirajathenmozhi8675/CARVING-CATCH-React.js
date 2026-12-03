@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
 const OrderContext = createContext(null);
-const API = "http://localhost:8081/api/orders";
+const API = "http://192.168.1.103:8081/api/orders";
 
 const authHeaders = () => ({
     "Content-Type": "application/json",

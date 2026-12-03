@@ -81,7 +81,7 @@ const submitReview = async (order) => {
 
     const token = localStorage.getItem("cc_token");
     try {
-        const res = await fetch("http://localhost:8081/api/reviews", {
+        const res = await fetch("http://192.168.1.103:8081/api/reviews", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
