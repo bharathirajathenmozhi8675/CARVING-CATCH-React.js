@@ -21,8 +21,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('CARVING-CATCH-main') {
-                    bat 'docker build -t carvingcatch-frontend:%BUILD_NUMBER% -t carvingcatch-frontend:latest .'
-                }
+                   bat 'docker build -f Dockerfile.ci -t carvingcatch-frontend:%BUILD_NUMBER% -t carvingcatch-frontend:latest .'
             }
         }
         stage('Docker Push') {
