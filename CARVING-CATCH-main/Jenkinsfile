@@ -3,6 +3,10 @@ pipeline {
 
     triggers { pollSCM('H/2 * * * *') }
 
+    environment {
+        PATH = "C:\\Users\\bhara\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
+    }
+
     stages {
         stage('Install') {
             steps {
@@ -14,13 +18,20 @@ pipeline {
                 dir('CARVING-CATCH-main') { bat 'npm run build' }
             }
         }
+        stage('Docker Build') {
+            steps {
+                dir('CARVING-CATCH-main') {
+                    bat 'docker build -t carvingcatch-frontend:%BUILD_NUMBER% -t carvingcatch-frontend:latest .'
+                }
+            }
+        }
         stage('Deploy') {
             environment { JENKINS_NODE_COOKIE = 'dontKillMe' }
             steps {
                 powershell 'Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }; Start-Sleep 3; exit 0'
                 bat 'if exist C:\\deploy\\frontend rmdir /S /Q C:\\deploy\\frontend'
                 bat 'xcopy /E /I /Y CARVING-CATCH-main\\dist C:\\deploy\\frontend'
-               powershell 'Stop-ScheduledTask -TaskName "CarvingCatchFrontend" -ErrorAction SilentlyContinue; Start-Sleep 2; Start-ScheduledTask -TaskName "CarvingCatchFrontend"'
+                powershell 'Stop-ScheduledTask -TaskName "CarvingCatchFrontend" -ErrorAction SilentlyContinue; Start-Sleep 2; Start-ScheduledTask -TaskName "CarvingCatchFrontend"'
             }
         }
     }
