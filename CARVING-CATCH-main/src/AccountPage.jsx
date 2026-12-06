@@ -81,7 +81,7 @@ function AccountPage({ initialSection: section, userData, address, onSaveAddress
         setBusy(true);
         setMessage("");
         try {
-            const res = await fetch("http://192.168.1.146:8081/api/account/password", {
+            const res = await fetch("https://java-production-56027c51.up.railway.app/api/account/password", {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",

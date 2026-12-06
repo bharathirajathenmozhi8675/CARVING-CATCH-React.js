@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
 const ComplaintContext = createContext(null);
-const API = "http://192.168.1.146:8081/api/complaints";
+const API = "https://java-production-56027c51.up.railway.app/api/complaints";
 
 const authHeaders = () => {
     const token = localStorage.getItem("cc_token");

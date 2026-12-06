@@ -43,7 +43,7 @@ function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, userData, 
         if (!code.trim()) return;
         try {
             const res = await fetch(
-                `http://192.168.1.146:8081/api/orders/coupon?code=${encodeURIComponent(code.trim())}&subtotal=${subtotal}`,
+                `https://java-production-56027c51.up.railway.app/api/orders/coupon?code=${encodeURIComponent(code.trim())}&subtotal=${subtotal}`,
                 { headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` } }
             );
             if (!res.ok) throw new Error();
