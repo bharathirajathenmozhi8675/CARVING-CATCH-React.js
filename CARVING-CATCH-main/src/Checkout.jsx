@@ -7,7 +7,7 @@ import {
     CheckCircle
 } from "lucide-react";
 
-function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, userData, address }) {
+function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, onTrack, userData, address }) {
 
     const [step, setStep] = useState(1);
     const [orderPlaced, setOrderPlaced] = useState(false);
@@ -31,7 +31,7 @@ function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, userData, 
     const [coupon, setCoupon] = useState(null);     // { code, discount }
     const [couponMessage, setCouponMessage] = useState("");
     const [placing, setPlacing] = useState(false);
-    const [paidTotal, setPaidTotal] = useState(0);
+    const [confirmed, setConfirmed] = useState(null); // { id, amount, count }
 
     const discount = coupon?.discount || 0;
     const total = subtotal + deliveryFee - discount;
@@ -100,26 +100,36 @@ function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, userData, 
         setPlacing(false);
 
         if (saved) {
-            setPaidTotal(saved.amount);
+            setConfirmed({
+                id: saved.id,
+                amount: saved.amount ?? total,
+                count: cartItems.reduce((sum, item) => sum + item.quantity, 0)
+            });
             setOrderPlaced(true);
         }
     };
 
     if (orderPlaced) {
         return (
-            <div className="checkout-page">
-                <div className="order-success">
-                    <CheckCircle size={75} color="#22a06b" />
+            <div className="checkout-done">
+                <div className="order-confirm-overlay" role="alertdialog" aria-modal="true" aria-labelledby="oc-title">
+                    <div className="order-confirm">
+                        <div className="oc-check"><CheckCircle size={46} color="#fff" /></div>
 
-                    <h2>Order Placed Successfully!</h2>
+                        <h2 id="oc-title">Order confirmed!</h2>
+                        <p>Thank you for ordering with CARVING-CATCH. The restaurant has received your order.</p>
 
-                    <p>Thank you for ordering with CARVING-CATCH.</p>
+                        <div className="oc-details">
+                            <span>Order ID <strong>#{confirmed?.id}</strong></span>
+                            <span>Items <strong>{confirmed?.count}</strong></span>
+                            <span>Total paid <strong>₹{confirmed?.amount}</strong></span>
+                        </div>
 
-                    <h3>Total Amount: ₹{paidTotal}</h3>
+                        <p className="oc-note">You will get an alert here each time your order status changes.</p>
 
-                    <button onClick={onBackHome}>
-                        Back to Home
-                    </button>
+                        <button className="oc-primary" onClick={onTrack}>Track my order</button>
+                        <button className="oc-secondary" onClick={onBackHome}>Back to Home</button>
+                    </div>
                 </div>
             </div>
         );

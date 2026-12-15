@@ -199,3 +199,20 @@
         padding: 18px;
     }
 }
+
+
+/* Order confirmed popup */
+.order-confirm-overlay { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 12, 8, 0.6); animation: oc-fade 0.2s ease; }
+.order-confirm { width: 100%; max-width: 400px; padding: 30px 24px 24px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); animation: oc-pop 0.35s cubic-bezier(0.2, 1.2, 0.4, 1); }
+.oc-check { width: 84px; height: 84px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #22a06b, #4cc38a); box-shadow: 0 0 0 10px #e4f6ec; }
+.order-confirm h2 { margin: 0 0 8px; font-size: 24px; color: #1a1a1a; }
+.order-confirm p { margin: 0 0 16px; color: #666; font-size: 14px; line-height: 1.5; }
+.oc-details { display: grid; gap: 8px; margin-bottom: 14px; padding: 14px; border-radius: 14px; background: #faf6ef; }
+.oc-details span { display: flex; justify-content: space-between; color: #666; font-size: 14px; }
+.oc-details strong { color: #1a1a1a; }
+.order-confirm .oc-note { font-size: 12px; color: #999; }
+.oc-primary, .oc-secondary { width: 100%; padding: 13px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.oc-primary { border: 0; background: #f2542d; color: #fff; }
+.oc-secondary { margin-top: 8px; border: 1px solid #e5ddd2; background: #fff; color: #1a1a1a; }
+@keyframes oc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oc-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }

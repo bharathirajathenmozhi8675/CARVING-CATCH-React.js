@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./Home.css";
 import Orders from "./Order.jsx";
 import Profile from "./Profile.jsx";
@@ -17,7 +17,13 @@ import {
     User,
     Search,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    ArrowLeft,
+    Sun,
+    Moon,
+    Bell,
+    CheckCircle2,
+    X
 } from "lucide-react";
 
 function Home({ onLogout, userData }) {
@@ -41,25 +47,70 @@ function Home({ onLogout, userData }) {
         { name: "Healthy", icon: "🥗" }
     ];
 
-    // Add food to cart
-   const addToCart = (food) => {
-    if (cartItems.length > 0 && cartItems[0].ownerEmail !== food.ownerEmail) {
-        if (!window.confirm("Your cart has food from another restaurant. Clear the cart and add this item?")) return false;
-        setCartItems([{ ...food, quantity: 1 }]);
-        return true;
-    }
-
-    setCartItems((previousItems) => {
-        const existingItem = previousItems.find((item) => item.id === food.id);
-        if (existingItem) {
-            return previousItems.map((item) =>
-                item.id === food.id ? { ...item, quantity: item.quantity + 1 } : item
-            );
-        }
-        return [...previousItems, { ...food, quantity: 1 }];
+    // ---- Theme (light / dark), remembered in this browser ----
+    const [theme, setTheme] = useState(() => {
+        try {
+            const saved = localStorage.getItem("cc_theme");
+            if (saved === "light" || saved === "dark") return saved;
+        } catch { /* ignore */ }
+        return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     });
-    return true;
-};
+    const toggleTheme = () => {
+        const next = theme === "dark" ? "light" : "dark";
+        setTheme(next);
+        try { localStorage.setItem("cc_theme", next); } catch { /* ignore */ }
+    };
+
+    // ---- Advertisement carousel ----
+    const [adIndex, setAdIndex] = useState(0);
+    const [adPaused, setAdPaused] = useState(false);
+
+    // ---- Toast alerts (add to cart, order confirmed, status changes) ----
+    const [toasts, setToasts] = useState([]);
+    const toastId = useRef(0);
+    const notify = (text, type = "info") => {
+        const id = ++toastId.current;
+        setToasts((previous) => [...previous.slice(-2), { id, text, type }]);
+        setTimeout(() => setToasts((previous) => previous.filter((t) => t.id !== id)), 4500);
+    };
+
+    // Alert when one of my orders changes status (first load stays silent)
+    const lastStatus = useRef(null);
+    useEffect(() => {
+        const current = Object.fromEntries(orders.map((o) => [o.id, o.status]));
+        if (lastStatus.current) {
+            orders.forEach((o) => {
+                const before = lastStatus.current[o.id];
+                if (before && before !== o.status) {
+                    notify(`Order #${o.id} is now ${o.status}`, o.status === "Cancelled" ? "error" : "success");
+                }
+            });
+        }
+        lastStatus.current = current;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [orders]);
+
+    // Add food to cart
+    const addToCart = (food) => {
+        if (cartItems.length > 0 && cartItems[0].ownerEmail !== food.ownerEmail) {
+            if (!window.confirm("Your cart has food from another restaurant. Clear the cart and add this item?")) return false;
+            setCartItems([{ ...food, quantity: 1 }]);
+            notify(`${food.name} added to cart`, "success");
+            return true;
+        }
+
+        setCartItems((previousItems) => {
+            const existingItem = previousItems.find((item) => item.id === food.id);
+            if (existingItem) {
+                return previousItems.map((item) =>
+                    item.id === food.id ? { ...item, quantity: item.quantity + 1 } : item
+                );
+            }
+            return [...previousItems, { ...food, quantity: 1 }];
+        });
+        notify(`${food.name} added to cart`, "success");
+        return true;
+    };
 
     const increaseQuantity = (id) => {
         setCartItems((previousItems) =>
@@ -175,6 +226,133 @@ function Home({ onLogout, userData }) {
         return () => { cancelled = true; };
     }, [ownerList]);
 
+    const goTo = (tab) => {
+        setActiveTab(tab);
+        window.scrollTo({ top: 0 });
+    };
+
+    const scrollToMenu = () =>
+        document.getElementById("cc-menu")?.scrollIntoView({ behavior: "smooth" });
+
+    const tabs = [
+        { name: "Home", icon: HomeIcon },
+        { name: "Orders", icon: ShoppingBag },
+        { name: "Wishlist", icon: Heart },
+        { name: "Profile", icon: User }
+    ];
+
+    // ---- Dashboard data (all derived from real foods / orders) ----
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    const firstName = (userData?.name || "Guest").trim().split(" ")[0];
+
+    // Ads: one per restaurant (its newest dish), max 3, plus a CARVING-CATCH brand ad (always shown)
+    const foodAds = [...new Set(foods.map((food) => food.restaurant || food.ownerEmail).filter(Boolean))]
+        .map((key) => [...foods].reverse().find((food) => (food.restaurant || food.ownerEmail) === key))
+        .filter(Boolean)
+        .slice(0, 3)
+        .map((food) => ({
+            id: `food-${food.id}`,
+            tag: "Ad · Featured restaurant",
+            title: food.restaurant || "Featured restaurant",
+            text: `Try our ${food.name} · ₹${food.price}`,
+            image: food.image,
+            button: "Order now",
+            onClick: () => setSelectedFood(food)
+        }));
+    const ads = [
+        ...foodAds,
+        {
+            id: "brand",
+            tag: "CARVING-CATCH",
+            title: "Hungry? Order & eat.",
+            text: "Fresh food from nearby restaurants, delivered to your door.",
+            image: null,
+            button: "Browse all food",
+            onClick: () => openCategory("All")
+        }
+    ];
+    const adCount = ads.length;
+    const adThemes = ["magenta", "orange", "teal", "purple"];
+
+    useEffect(() => {
+        if (adCount < 2 || adPaused) return;
+        const timer = setInterval(() => setAdIndex((i) => (i + 1) % adCount), 5000);
+        return () => clearInterval(timer);
+    }, [adCount, adPaused]);
+    const latestFoods = foods.slice(-6).reverse();
+
+    const categoryImage = (name) =>
+        (name === "All" ? foods : foods.filter((food) => food.category === name)).find((food) => food.image)?.image;
+    const categoryCount = (name) =>
+        name === "All" ? foods.length : foods.filter((food) => food.category === name).length;
+
+    const openCategory = (name) => {
+        setCategory(name);
+        setSearch("");
+        setRestaurantName("All");
+        goTo("Category");
+    };
+
+    const sortedOrders = [...orders].sort((a, b) => Number(b.id) - Number(a.id));
+    const activeOrder = sortedOrders.find((o) => o.status !== "Delivered" && o.status !== "Cancelled");
+
+    const stepOf = (status) => {
+        if (status === "Delivered") return 3;
+        if (status === "Ready" || status === "Picked Up" || status === "On The Way") return 2;
+        if (status === "Preparing") return 1;
+        return 0;
+    };
+    const headlineOf = (status) => ({
+        New: "Order confirmed",
+        Preparing: "Preparing your food",
+        Ready: "Ready for pickup",
+        "Picked Up": "Picked up",
+        "On The Way": "On the way to you"
+    }[status] || status);
+    const steps = ["Confirmed", "Preparing", "On the way", "Delivered"];
+
+    // Rewards: 1 point per Rs.10 on delivered orders
+    const points = Math.floor(
+        orders.filter((o) => o.status === "Delivered").reduce((sum, o) => sum + (Number(o.total) || 0), 0) / 10
+    );
+    const tiers = [
+        { name: "Silver", from: 0 },
+        { name: "Gold", from: 500 },
+        { name: "Platinum", from: 1500 }
+    ];
+    const tierIndex = tiers.reduce((acc, tier, i) => (points >= tier.from ? i : acc), 0);
+    const nextTier = tiers[tierIndex + 1];
+    const tierProgress = nextTier
+        ? Math.min(100, ((points - tiers[tierIndex].from) / (nextTier.from - tiers[tierIndex].from)) * 100)
+        : 100;
+
+    // Recent orders table
+    const [orderFilter, setOrderFilter] = useState("All");
+    const recentOrders = sortedOrders
+        .filter((o) => orderFilter === "All" || o.status === orderFilter)
+        .slice(0, 5);
+
+    const reorder = (order) => {
+        const picked = (order.items || [])
+            .map((item) => {
+                const food = foods.find((f) => String(f.id) === String(item.foodId ?? item.id));
+                return food ? { ...food, quantity: item.quantity || 1 } : null;
+            })
+            .filter(Boolean);
+
+        if (picked.length === 0) {
+            notify("These items are not available right now", "error");
+            return;
+        }
+        if (cartItems.length > 0 && !window.confirm("Replace the items in your cart with this order?")) return;
+        setCartItems(picked);
+        notify("Items from your old order are in the cart", "success");
+        goTo("Cart");
+    };
+
+    const statusClass = (status) => `dz-status ${String(status || "").toLowerCase().replace(/\s+/g, "-")}`;
+
     const renderRating = (food) => {
         const list = reviews[food.ownerEmail] || [];
         if (list.length === 0) return <span className="cc-rating">No reviews yet</span>;
@@ -200,34 +378,17 @@ function Home({ onLogout, userData }) {
         </button>
     );
 
-    const goTo = (tab) => {
-        setActiveTab(tab);
-        window.scrollTo({ top: 0 });
-    };
-
-    const scrollToMenu = () =>
-        document.getElementById("cc-menu")?.scrollIntoView({ behavior: "smooth" });
-
-    const tabs = [
-        { name: "Home", icon: HomeIcon },
-        { name: "Orders", icon: ShoppingBag },
-        { name: "Wishlist", icon: Heart },
-        { name: "Profile", icon: User }
-    ];
-
-    const heroImage = foods.find((food) => food.image)?.image;
-    const latestFoods = foods.slice(-4).reverse();
-
     const renderCard = (food) => (
-        <article className="cc-card" key={food.id} onClick={() => setSelectedFood(food)}>
-            <img src={food.image} alt={food.name} />
-            {renderHeart(food)}
-            <div className="cc-card-body">
+        <article className="dz-card" key={food.id} onClick={() => setSelectedFood(food)}>
+            <div className="dz-card-img">
+                <img src={food.image} alt={food.name} loading="lazy" />
+                {renderHeart(food)}
+            </div>
+            <div className="dz-card-body">
                 <h3>{food.name}</h3>
                 <small>{food.restaurant}</small>
                 {renderRating(food)}
-                <p>{food.description}</p>
-                <div className="cc-price">
+                <div className="dz-card-foot">
                     <strong>₹{food.price}</strong>
                     <button
                         onClick={(e) => {
@@ -236,16 +397,41 @@ function Home({ onLogout, userData }) {
                         }}
                         aria-label={`Add ${food.name}`}
                     >
-                        +
+                        Add
                     </button>
                 </div>
             </div>
         </article>
     );
 
+    // Full screen category page
+    const categoryFoods = foods.filter((food) => {
+        const matchesCategory = category === "All" || food.category === category;
+        const matchesSearch = food.name.toLowerCase().includes(search.toLowerCase());
+        const matchesRestaurant = restaurantName === "All" || food.restaurant === restaurantName;
+        return matchesCategory && matchesSearch && matchesRestaurant;
+    });
+    const restaurantNames = [...new Set(foods.map((food) => food.restaurant).filter(Boolean))];
+
+    const cartPill = (
+        <button className="dz-cart" onClick={() => goTo("Cart")} aria-label="Cart">
+            Cart <span>{cartCount}</span>
+        </button>
+    );
+
     return (
-        <div className="home-container">
+        <div className="home-container" data-theme={theme}>
             <div className="home-screen">
+
+                {/* Alerts */}
+                <div className="dz-toasts" role="status" aria-live="polite">
+                    {toasts.map((t) => (
+                        <div className={`dz-toast ${t.type}`} key={t.id}>
+                            {t.type === "error" ? <X size={18} /> : t.type === "success" ? <CheckCircle2 size={18} /> : <Bell size={18} />}
+                            <span>{t.text}</span>
+                        </div>
+                    ))}
+                </div>
 
                 {/* Top Header */}
                 <header className="cc-header">
@@ -267,10 +453,15 @@ function Home({ onLogout, userData }) {
 
                     <div className="cc-actions">
                         <span className="cc-user">Hi, {userData?.name || "Guest"}</span>
-                        <button className="cc-cart" onClick={() => goTo("Cart")} aria-label="Cart">
-                            <ShoppingBag size={20} />
-                            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                        <button
+                            className="dz-theme"
+                            onClick={toggleTheme}
+                            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                            title={theme === "dark" ? "Light mode" : "Dark mode"}
+                        >
+                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
+                        {cartPill}
                     </div>
                 </header>
 
@@ -306,13 +497,18 @@ function Home({ onLogout, userData }) {
                     <Checkout
                         cartItems={cartItems}
                         onBack={() => setActiveTab("Cart")}
-                        onPlaceOrder={placeOrder}
+                        onPlaceOrder={async (payload) => {
+                            const saved = await placeOrder(payload);
+                            if (saved) {
+                                setCartItems([]);
+                                notify(`Order #${saved.id} confirmed!`, "success");
+                            }
+                            return saved;
+                        }}
                         userData={userData}
                         address={address}
-                        onBackHome={() => {
-                            setCartItems([]);
-                            setActiveTab("Home");
-                        }}
+                        onBackHome={() => setActiveTab("Home")}
+                        onTrack={() => goTo("Orders")}
                     />
 
                 ) : activeTab === "Cart" ? (
@@ -326,89 +522,275 @@ function Home({ onLogout, userData }) {
                         onCheckout={() => setActiveTab("Checkout")}
                     />
 
-                ) : (
-                    <main>
-                        {/* Hero */}
-                        <section className="cc-hero">
-                            <div>
-                                <span className="cc-pill">
-                                    <MapPin size={14} /> {address?.text || "Add your address in Profile"}
-                                </span>
-                                <h1>Hungry? <em>Order & Eat.</em></h1>
-                                <p>Pick your favourite food from nearby restaurants.</p>
+                ) : activeTab === "Category" ? (
 
-                                <label className="cc-search">
-                                    <Search size={18} />
-                                    <input
-                                        type="text"
-                                        placeholder="Search for food..."
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                    />
-                                </label>
+                    <section className="dz-catscreen">
+                        <div className="dz-cat-top">
+                            <button className="dz-round" onClick={() => goTo("Home")} aria-label="Back">
+                                <ArrowLeft size={20} />
+                            </button>
+                            <div className="dz-cat-title">
+                                <h1>{category === "All" ? "All food" : category}</h1>
+                                <p>{categoryFoods.length} {categoryFoods.length === 1 ? "item" : "items"}</p>
+                            </div>
+                            {cartPill}
+                        </div>
 
-                                <button className="cc-primary" onClick={scrollToMenu}>
-                                    View Menu
+                        <div className="dz-chips" role="tablist">
+                            {categories.map((item) => (
+                                <button
+                                    key={item.name}
+                                    role="tab"
+                                    aria-selected={category === item.name}
+                                    className={category === item.name ? "active" : ""}
+                                    onClick={() => setCategory(item.name)}
+                                >
+                                    <span>{item.icon}</span> {item.name}
+                                    <em>{categoryCount(item.name)}</em>
                                 </button>
-                            </div>
+                            ))}
+                        </div>
 
-                            {heroImage && <img src={heroImage} alt="" />}
-                        </section>
-
-                        {/* Categories */}
-                        <section className="cc-section">
-                            <h2>Categories</h2>
-                            <div className="cc-categories">
-                                {categories.map((item) => {
-                                    const count = item.name === "All"
-                                        ? foods.length
-                                        : foods.filter((food) => food.category === item.name).length;
-
-                                    return (
-                                        <button
-                                            key={item.name}
-                                            className={category === item.name ? "active" : ""}
-                                            onClick={() => {
-                                                setCategory(item.name);
-                                                scrollToMenu();
-                                            }}
-                                        >
-                                            <span>{item.icon}</span>
-                                            <strong>{item.name}</strong>
-                                            <small>{count} items</small>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </section>
-
-                        {/* Latest */}
-                        {!search && category === "All" && restaurantName === "All" && foods.length > 4 && (
-                            <section className="cc-section">
-                                <h2>Fresh Picks</h2>
-                                <div className="cc-grid">{latestFoods.map(renderCard)}</div>
-                            </section>
-                        )}
-
-                        {/* Menu */}
-                        <section className="cc-section" id="cc-menu">
-                            <h2>{category === "All" ? "Our Menu" : category}</h2>
+                        <div className="dz-filters">
+                            <label className="dz-search">
+                                <Search size={18} />
+                                <input
+                                    type="text"
+                                    placeholder={`Search in ${category === "All" ? "all food" : category}...`}
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                            </label>
                             <select
-                                className="cc-select"
                                 aria-label="Restaurant"
                                 value={restaurantName}
                                 onChange={(e) => setRestaurantName(e.target.value)}
                             >
                                 <option value="All">All restaurants</option>
-                                {[...new Set(foods.map((food) => food.restaurant).filter(Boolean))].map((name) => (
+                                {restaurantNames.map((name) => (
                                     <option key={name} value={name}>{name}</option>
                                 ))}
                             </select>
-                            <div className="cc-grid">{filteredFoods.map(renderCard)}</div>
-                            {filteredFoods.length === 0 && (
-                                <p className="cc-empty">No food found.</p>
-                            )}
-                        </section>
+                        </div>
+
+                        <div className="dz-cards">{categoryFoods.map(renderCard)}</div>
+                        {categoryFoods.length === 0 && <p className="dz-empty">No food found.</p>}
+                    </section>
+
+                ) : (
+                    <main className="dz-main">
+                        {/* Greeting */}
+                        <div className="dz-greet">
+                            <div>
+                                <h1>{greeting}, {firstName}</h1>
+                                <span className="dz-underline" />
+                                <p>
+                                    <MapPin size={13} /> {address?.text || "Add your address in Profile"} · What are you craving today?
+                                </p>
+                            </div>
+                            <label className="dz-search">
+                                <Search size={18} />
+                                <input
+                                    type="text"
+                                    placeholder="Search for food..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                            </label>
+                        </div>
+
+                        {search ? (
+                            <section className="dz-panel">
+                                <h2>Results for “{search}”</h2>
+                                <div className="dz-cards">{filteredFoods.map(renderCard)}</div>
+                                {filteredFoods.length === 0 && <p className="dz-empty">No food found.</p>}
+                            </section>
+                        ) : (
+                            <>
+                                {/* Advertisement banners */}
+                                <section
+                                    className="dz-ads"
+                                    aria-label="Advertisements"
+                                    onMouseEnter={() => setAdPaused(true)}
+                                    onMouseLeave={() => setAdPaused(false)}
+                                >
+                                    {ads.map((ad, i) => (
+                                        <div
+                                            key={ad.id}
+                                            className={`dz-ad ${adThemes[i % adThemes.length]} ${i === adIndex % adCount ? "active" : ""}`}
+                                            aria-hidden={i !== adIndex % adCount}
+                                        >
+                                            <div className="dz-ad-text">
+                                                <span className="dz-eyebrow">{ad.tag}</span>
+                                                <h2>{ad.title}</h2>
+                                                <p>{ad.text}</p>
+                                                <button className="dz-white-btn" onClick={ad.onClick}>{ad.button}</button>
+                                            </div>
+                                            {ad.image && <img src={ad.image} alt="" />}
+                                        </div>
+                                    ))}
+                                    {adCount > 1 && (
+                                        <div className="dz-dots">
+                                            {ads.map((ad, i) => (
+                                                <button
+                                                    key={ad.id}
+                                                    className={i === adIndex % adCount ? "active" : ""}
+                                                    onClick={() => setAdIndex(i)}
+                                                    aria-label={`Show ad ${i + 1}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </section>
+
+                                <div className="dz-layout">
+                                    <div className="dz-col">
+                                        {/* Live order tracker */}
+                                        {activeOrder ? (
+                                            <section className="dz-track">
+                                                <span className="dz-eyebrow">
+                                                    Order #{activeOrder.id}{activeOrder.restaurant ? ` · ${activeOrder.restaurant}` : ""}
+                                                </span>
+                                                <div className="dz-track-row">
+                                                    <h2>{headlineOf(activeOrder.status)}</h2>
+                                                    <ul>
+                                                        {(activeOrder.items?.length
+                                                            ? activeOrder.items.slice(0, 3).map((i) => `${i.quantity}× ${i.name}`)
+                                                            : [activeOrder.food || activeOrder.name || ""]
+                                                        ).map((line, i) => <li key={i}>{line}</li>)}
+                                                    </ul>
+                                                </div>
+                                                <div className="dz-steps">
+                                                    {steps.map((label, i) => (
+                                                        <div key={label} className={i <= stepOf(activeOrder.status) ? "done" : ""}>
+                                                            <i />
+                                                            <span>{label}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                {activeOrder.deliveryEmail && (
+                                                    <div className="dz-partner">
+                                                        <b>🛵</b>
+                                                        <div>
+                                                            <strong>Delivery partner assigned</strong>
+                                                            <small>{activeOrder.deliveryName || "Your order is being delivered"}</small>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </section>
+                                        ) : (
+                                            <section className="dz-track idle">
+                                                <span className="dz-eyebrow">No active order</span>
+                                                <h2>Hungry already?</h2>
+                                                <p>Your live order tracking will show up here.</p>
+                                                <button className="dz-white-btn" onClick={() => openCategory("All")}>
+                                                    Browse food
+                                                </button>
+                                            </section>
+                                        )}
+
+                                        {/* Categories + Fresh picks */}
+                                        <section className="dz-panel">
+                                            <div className="dz-panel-head">
+                                                <h2>Categories</h2>
+                                                <button className="dz-link" onClick={() => openCategory("All")}>See all</button>
+                                            </div>
+                                            <div className="dz-cats">
+                                                {categories.map((item) => {
+                                                    const image = categoryImage(item.name);
+                                                    return (
+                                                        <button key={item.name} onClick={() => openCategory(item.name)}>
+                                                            <span className="dz-cat-circle">
+                                                                {image ? <img src={image} alt="" /> : item.icon}
+                                                            </span>
+                                                            <strong>{item.name}</strong>
+                                                            <small>{categoryCount(item.name)} items</small>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+
+                                            <div className="dz-panel-head" id="cc-menu">
+                                                <h2>Fresh picks</h2>
+                                            </div>
+                                            <div className="dz-cards">{latestFoods.map(renderCard)}</div>
+                                            {foods.length === 0 && <p className="dz-empty">No food yet.</p>}
+                                        </section>
+
+                                        {/* Recent orders */}
+                                        <section className="dz-panel">
+                                            <div className="dz-panel-head">
+                                                <h2>Recent orders</h2>
+                                                <div className="dz-pills">
+                                                    {["All", "Delivered", "Cancelled"].map((f) => (
+                                                        <button
+                                                            key={f}
+                                                            className={orderFilter === f ? "active" : ""}
+                                                            onClick={() => setOrderFilter(f)}
+                                                        >
+                                                            {f}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {recentOrders.length === 0 ? (
+                                                <p className="dz-empty">No orders yet.</p>
+                                            ) : (
+                                                <div className="dz-orders">
+                                                    {recentOrders.map((order) => (
+                                                        <div className="dz-order" key={order.id}>
+                                                            <div className="dz-order-main">
+                                                                <strong>{order.restaurant || `Order #${order.id}`}</strong>
+                                                                <small>
+                                                                    {order.items?.length
+                                                                        ? order.items.map((i) => `${i.name} ×${i.quantity}`).join(", ")
+                                                                        : order.food}
+                                                                </small>
+                                                            </div>
+                                                            <span className="dz-order-date">{order.date}</span>
+                                                            <span className="dz-order-total">₹{order.total}</span>
+                                                            <span className={statusClass(order.status)}>{order.status}</span>
+                                                            <button onClick={() => reorder(order)}>Reorder</button>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </section>
+                                    </div>
+
+                                    <aside className="dz-col dz-side">
+                                        <section className="dz-panel">
+                                            <h2>Rewards</h2>
+                                            <div className="dz-points">{points.toLocaleString("en-IN")}</div>
+                                            <small>points · {tiers[tierIndex].name} member</small>
+                                            <div className="dz-bar"><i style={{ width: `${tierProgress}%` }} /></div>
+                                            <p>
+                                                {nextTier
+                                                    ? `${nextTier.from - points} points to ${nextTier.name}. `
+                                                    : "You reached the top tier. "}
+                                                Each delivered order earns 1 point per ₹10.
+                                            </p>
+                                        </section>
+
+                                        <section className="dz-panel">
+                                            <h2>Deliver to</h2>
+                                            <button className="dz-address" onClick={() => goTo("Profile")}>
+                                                <b>Home</b>
+                                                <span>{address?.text || "Add your delivery address"}</span>
+                                                <em>{address?.text ? "Change in Profile" : "Open Profile"}</em>
+                                            </button>
+                                        </section>
+
+                                        <section className="dz-promo">
+                                            <h2>Got a coupon?</h2>
+                                            <p>Apply your code at checkout and save on your order.</p>
+                                            <button className="dz-white-btn" onClick={() => goTo("Cart")}>Go to cart</button>
+                                        </section>
+                                    </aside>
+                                </div>
+                            </>
+                        )}
 
                         <footer className="cc-footer">CARVING-CATCH</footer>
                     </main>
@@ -495,37 +877,19 @@ function Home({ onLogout, userData }) {
                 <div className={`bottom-navigation ${navOpen ? "expanded" : "collapsed"}`}>
                     {navOpen && (
                         <>
-                            <button
-                                className={activeTab === "Home" ? "selected" : ""}
-                                onClick={() => setActiveTab("Home")}
-                            >
-                                <HomeIcon size={24} />
-                                <span>Home</span>
-                            </button>
-
-                            <button
-                                className={activeTab === "Orders" ? "selected" : ""}
-                                onClick={() => setActiveTab("Orders")}
-                            >
-                                <ShoppingBag size={24} />
-                                <span>Orders</span>
-                            </button>
-
-                            <button
-                                className={activeTab === "Wishlist" ? "selected" : ""}
-                                onClick={() => setActiveTab("Wishlist")}
-                            >
-                                <Heart size={24} />
-                                <span>Wishlist</span>
-                            </button>
-
-                            <button
-                                className={activeTab === "Profile" ? "selected" : ""}
-                                onClick={() => setActiveTab("Profile")}
-                            >
-                                <User size={24} />
-                                <span>Profile</span>
-                            </button>
+                            {tabs.map((tab) => {
+                                const Icon = tab.icon;
+                                return (
+                                    <button
+                                        key={tab.name}
+                                        className={activeTab === tab.name ? "selected" : ""}
+                                        onClick={() => goTo(tab.name)}
+                                    >
+                                        <Icon size={24} />
+                                        <span>{tab.name}</span>
+                                    </button>
+                                );
+                            })}
                         </>
                     )}
 
