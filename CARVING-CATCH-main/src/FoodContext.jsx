@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { API_BASE } from "./config";
 
 const FoodContext = createContext(null);
-const API = "https://java-production-56027c51.up.railway.app/api/foods";
+const API = `${API_BASE}/api/foods`;
 
 const authHeaders = () => {
     const token = localStorage.getItem("cc_token");
@@ -52,4 +53,4 @@ export function FoodProvider({ children }) {
     );
 }
 
-export const useFoods = () => useContext(FoodContext);
+export const useFoods = () => useContext(FoodContext);

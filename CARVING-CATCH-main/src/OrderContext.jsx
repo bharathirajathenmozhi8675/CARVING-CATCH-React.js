@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { API_BASE } from "./config";
 
 const OrderContext = createContext(null);
-const API = "https://java-production-56027c51.up.railway.app/api/orders";
+const API = `${API_BASE}/api/orders`;
 
 const authHeaders = () => ({
     "Content-Type": "application/json",
@@ -110,4 +111,4 @@ export function OrderProvider({ children }) {
     );
 }
 
-export const useOrders = () => useContext(OrderContext);
+export const useOrders = () => useContext(OrderContext);

@@ -25,6 +25,7 @@ import {
     CheckCircle2,
     X
 } from "lucide-react";
+import { API_BASE } from "./config";
 
 function Home({ onLogout, userData }) {
 
@@ -179,7 +180,7 @@ function Home({ onLogout, userData }) {
         if (!selectedFood?.ownerEmail) return;
         let cancelled = false;
 
-        fetch(`https://java-production-56027c51.up.railway.app/api/restaurants/by-owner?email=${encodeURIComponent(selectedFood.ownerEmail)}`, {
+        fetch(`${API_BASE}/api/restaurants/by-owner?email=${encodeURIComponent(selectedFood.ownerEmail)}`, {
             headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
         })
             .then((res) => (res.ok ? res.json() : null))
@@ -213,7 +214,7 @@ function Home({ onLogout, userData }) {
         let cancelled = false;
 
         Promise.all(ownerList.split(",").map((email) =>
-            fetch(`https://java-production-56027c51.up.railway.app/api/reviews/restaurant?email=${encodeURIComponent(email)}`, {
+            fetch(`${API_BASE}/api/reviews/restaurant?email=${encodeURIComponent(email)}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
             })
                 .then((res) => (res.ok ? res.json() : []))

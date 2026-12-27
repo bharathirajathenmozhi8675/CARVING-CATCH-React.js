@@ -7,8 +7,9 @@ import {
     BarChart3, LogOut, Menu, X, Bell, Wallet, AlertCircle,
     Search, ArrowLeft
 } from "lucide-react";
+import { API_BASE } from "./config";
 
-const ADMIN_API = "https://java-production-56027c51.up.railway.app/api/admin";
+const ADMIN_API = `${API_BASE}/api/admin`;
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem("cc_token")}` });
 
 function AdminDashboard({ onLogout }) {
@@ -40,7 +41,7 @@ function AdminDashboard({ onLogout }) {
             loadUsers("owner", setRestaurants);
             loadUsers("delivery", setPartners);
             try {
-                const res = await fetch("https://java-production-56027c51.up.railway.app/api/reviews", { headers: authHeaders() });
+                const res = await fetch(`${API_BASE}/api/reviews`, { headers: authHeaders() });
                 if (res.ok) setReviews(await res.json());
             } catch { /* ignore */ }
         };
@@ -441,4 +442,4 @@ function AdminDashboard({ onLogout }) {
     );
 }
 
-export default AdminDashboard;
+export default AdminDashboard;

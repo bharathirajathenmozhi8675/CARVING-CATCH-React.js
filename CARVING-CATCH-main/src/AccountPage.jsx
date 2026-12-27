@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./AccountPage.css";
+import { API_BASE } from "./config";
 
 // Add your real support details here
 const SUPPORT_EMAIL = "";
@@ -81,7 +82,7 @@ function AccountPage({ initialSection: section, userData, address, onSaveAddress
         setBusy(true);
         setMessage("");
         try {
-            const res = await fetch("https://java-production-56027c51.up.railway.app/api/account/password", {
+            const res = await fetch(`${API_BASE}/api/account/password`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -182,4 +183,4 @@ function AccountPage({ initialSection: section, userData, address, onSaveAddress
     );
 }
 
-export default AccountPage;
+export default AccountPage;

@@ -3,8 +3,9 @@ import "./Auth.css";
 import {
     Eye, EyeOff, Mail, Lock, User, Phone, ArrowLeft
 } from "lucide-react";
+import { API_BASE } from "./config";
 
-const API = "https://java-production-56027c51.up.railway.app/api/auth";
+const API = `${API_BASE}/api/auth`;
 
 function Auth({ onBack, onSuccess }) {
     const [mode, setMode] = useState("login");
@@ -332,4 +333,4 @@ ownerEmail: form.role === "kitchen" ? form.ownerEmail : undefined
     );
 }
 
-export default Auth;
+export default Auth;

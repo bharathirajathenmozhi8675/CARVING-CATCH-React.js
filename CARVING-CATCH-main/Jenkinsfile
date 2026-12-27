@@ -18,6 +18,11 @@ pipeline {
                 dir('CARVING-CATCH-main') { bat 'npm run build' }
             }
         }
+        stage('Build for Docker/AWS') {
+            steps {
+                dir('CARVING-CATCH-main') { bat 'npm run build:aws' }
+            }
+        }
         stage('Docker Build') {
             steps {
                 dir('CARVING-CATCH-main') {

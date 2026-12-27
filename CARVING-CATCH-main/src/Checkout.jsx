@@ -6,6 +6,7 @@ import {
     CreditCard,
     CheckCircle
 } from "lucide-react";
+import { API_BASE } from "./config";
 
 function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, onTrack, userData, address }) {
 
@@ -43,7 +44,7 @@ function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, onTrack, u
         if (!code.trim()) return;
         try {
             const res = await fetch(
-                `https://java-production-56027c51.up.railway.app/api/orders/coupon?code=${encodeURIComponent(code.trim())}&subtotal=${subtotal}`,
+                `${API_BASE}/api/orders/coupon?code=${encodeURIComponent(code.trim())}&subtotal=${subtotal}`,
                 { headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` } }
             );
             if (!res.ok) throw new Error();
@@ -326,4 +327,4 @@ function Checkout({ cartItems = [], onBack, onPlaceOrder, onBackHome, onTrack, u
     );
 }
 
-export default Checkout;
+export default Checkout;

@@ -8,6 +8,7 @@ import {
     Clock,
     CheckCircle
 } from "lucide-react";
+import { API_BASE } from "./config";
 
 function Orders({ onBack, orders = [] }) {
 
@@ -81,7 +82,7 @@ const submitReview = async (order) => {
 
     const token = localStorage.getItem("cc_token");
     try {
-        const res = await fetch("https://java-production-56027c51.up.railway.app/api/reviews", {
+        const res = await fetch(`${API_BASE}/api/reviews`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -290,4 +291,4 @@ const submitReview = async (order) => {
     );
 }
 
-export default Orders;
+export default Orders;

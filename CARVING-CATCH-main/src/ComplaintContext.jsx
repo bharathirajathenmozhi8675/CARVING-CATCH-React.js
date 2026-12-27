@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { API_BASE } from "./config";
 
 const ComplaintContext = createContext(null);
-const API = "https://java-production-56027c51.up.railway.app/api/complaints";
+const API = `${API_BASE}/api/complaints`;
 
 const authHeaders = () => {
     const token = localStorage.getItem("cc_token");
@@ -55,4 +56,4 @@ export function ComplaintProvider({ children }) {
     );
 }
 
-export const useComplaints = () => useContext(ComplaintContext);
+export const useComplaints = () => useContext(ComplaintContext);

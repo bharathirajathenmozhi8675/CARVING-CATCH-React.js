@@ -9,6 +9,7 @@ import {
     Star, BarChart3, LogOut, Bell, Search, Plus, Check, Clock,
     X, Menu, Trash2, Store, ArrowLeft
 } from "lucide-react";
+import { API_BASE } from "./config";
 
 function RestaurantDashboard({ role = "owner", onLogout }) {
     const [activePage, setActivePage] = useState("Overview");
@@ -43,7 +44,7 @@ function RestaurantDashboard({ role = "owner", onLogout }) {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch("https://java-production-56027c51.up.railway.app/api/restaurants/mine", {
+                const res = await fetch(`${API_BASE}/api/restaurants/mine`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
                 });
                 if (!res.ok) return;
@@ -63,7 +64,7 @@ function RestaurantDashboard({ role = "owner", onLogout }) {
             const token = localStorage.getItem("cc_token");
             if (!token) return;
             try {
-                const res = await fetch("https://java-production-56027c51.up.railway.app/api/reviews", {
+                const res = await fetch(`${API_BASE}/api/reviews`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (res.ok) setReviews(await res.json());
@@ -438,4 +439,4 @@ function RestaurantDashboard({ role = "owner", onLogout }) {
     );
 }
 
-export default RestaurantDashboard;
+export default RestaurantDashboard;

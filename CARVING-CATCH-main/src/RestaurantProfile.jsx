@@ -5,6 +5,7 @@ import {
     ArrowLeft, Store, User, Mail, Phone, MapPin,
     Clock, Camera, Plus, Pencil, Trash2, Utensils, X, Save
 } from "lucide-react";
+import { API_BASE } from "./config";
 
 function RestaurantProfile({ onBack }) {
     // Foods come from the backend (MySQL) via FoodContext
@@ -64,7 +65,7 @@ function RestaurantProfile({ onBack }) {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch("https://java-production-56027c51.up.railway.app/api/restaurants/mine", {
+                const res = await fetch(`${API_BASE}/api/restaurants/mine`, {
                     headers: { Authorization: `Bearer ${localStorage.getItem("cc_token")}` }
                 });
                 if (!res.ok) return;
@@ -82,7 +83,7 @@ function RestaurantProfile({ onBack }) {
     }, []);
 
     const saveToServer = async (details, photo) => {
-        const res = await fetch("https://java-production-56027c51.up.railway.app/api/restaurants/mine", {
+        const res = await fetch(`${API_BASE}/api/restaurants/mine`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -598,4 +599,4 @@ function RestaurantProfile({ onBack }) {
     );
 }
 
-export default RestaurantProfile;
+export default RestaurantProfile;
