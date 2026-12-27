@@ -4,7 +4,7 @@ pipeline {
     triggers { pollSCM('H/2 * * * *') }
 
     environment {
-        PATH = "C:\\Users\\bhara\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
+        PATH = "C:\\Windows\\System32\\OpenSSH;C:\\Users\\bhara\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
     }
 
     stages {
@@ -49,6 +49,17 @@ pipeline {
                 bat 'if exist C:\\deploy\\frontend rmdir /S /Q C:\\deploy\\frontend'
                 bat 'xcopy /E /I /Y CARVING-CATCH-main\\dist C:\\deploy\\frontend'
                 powershell 'Stop-ScheduledTask -TaskName "CarvingCatchFrontend" -ErrorAction SilentlyContinue; Start-Sleep 2; Start-ScheduledTask -TaskName "CarvingCatchFrontend"'
+            }
+        }
+        stage('Deploy to AWS') {
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'aws-ec2-key', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
+                    bat '''
+                    icacls "%SSH_KEY%" /inheritance:r
+                    for /f "delims=" %%i in ('whoami') do icacls "%SSH_KEY%" /grant:r "%%i:R"
+                    ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 %SSH_USER%@13.200.109.113 "cd ~/carvingcatch && docker compose pull frontend && docker compose up -d frontend && docker image prune -f"
+                    '''
+                }
             }
         }
     }
